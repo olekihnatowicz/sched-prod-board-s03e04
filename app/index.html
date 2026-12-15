@@ -18,6 +18,14 @@
       <p data-testid="error" role="alert" hidden></p>
       <p data-testid="empty" hidden>No incidents tonight.</p>
       <ul data-testid="incident-list" class="list" aria-label="Tonight's incidents"></ul>
+      <aside data-testid="incident-panel" class="panel" role="dialog" aria-modal="false" aria-labelledby="panel-title" hidden>
+        <button type="button" class="panel-close" aria-label="Close incident panel">Close</button>
+        <h2 id="panel-title"></h2>
+        <p class="panel-description"></p>
+        <time class="panel-time"></time>
+        <p class="panel-status" role="status"></p>
+        <button type="button" data-testid="panel-ack">Ack</button>
+      </aside>
     </main>
     <footer>sched-prod incident board · build <span data-testid="build-sha">BUILD_SHA_PENDING</span></footer>
   </body>

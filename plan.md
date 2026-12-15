@@ -14,7 +14,9 @@ what just broke and takes it.
 ## Requirements
 
 - **R1** New incidents appear live at the top of the list, newest first.
-- **R2** Each incident row has an **Ack** button. Ack sends the ack (`api.ack(id)`) and marks the row acked.
+- **R2 (product revision)** Each incident row opens a panel that names its incident ID. The panel holds
+  **Ack**; it sends `api.ack(id)` for the panel's selected incident and marks that row acked. New incidents
+  still appear live at the top without moving the open panel or changing its selected ID.
 - **R3** Show a loader until incidents load.
 - **R4** The board refreshes itself every 2 seconds while open.
 - **R5** Times show in the viewer's local time; day before month for EU locales (dd/mm).
@@ -29,9 +31,12 @@ what just broke and takes it.
 | `empty` | what shows when there are no incidents |
 | `incident-list` | the list |
 | `incident-row` | one incident row, with `data-id="<incident id>"` |
-| `ack` | the Ack button in a row |
+| `incident-panel` | the open panel, naming its incident ID |
+| `panel-ack` | the Ack button in that panel |
 | `acked` | the acked mark in a row |
 | `build-sha` | the sha in the footer |
+
+The original `ack` hook in each row is retired by product's panel decision. The other pinned hooks stay.
 
 ## Done
 
