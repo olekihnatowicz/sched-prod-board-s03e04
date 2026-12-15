@@ -3,7 +3,9 @@ header, main, footer { padding: 12px 24px; }
 h1 { margin: 0; font-size: 22px; }
 .sub { margin: 2px 0 0; color: #666; }
 .list { list-style: none; margin: 0; padding: 0; max-width: 960px; }
-.row { display: grid; grid-template-columns: 90px 60px minmax(160px, 1fr) 215px 85px; gap: 12px; align-items: center; min-height: 48px; padding: 6px 12px; border-bottom: 1px solid #e5e5e5; background: #fff; }
+.row { border-bottom: 1px solid #e5e5e5; background: #fff; }
+.row-open { display: grid; grid-template-columns: 90px 60px minmax(160px, 1fr) 215px 85px; gap: 12px; align-items: center; width: 100%; min-height: 60px; padding: 6px 12px; border: 0; border-radius: 0; text-align: left; background: transparent; }
+.row-open:hover, .row-open:focus-visible { background: #edf3fa; }
 .row .id { font-family: ui-monospace, monospace; }
 .row.sev1 .sev { color: #b00020; font-weight: 600; }
 .row.sev2 .sev { color: #a15c00; }
@@ -12,9 +14,16 @@ h1 { margin: 0; font-size: 22px; }
 .action[data-testid="acked"] { color: #236a3d; font-weight: 600; }
 button { cursor: pointer; border: 1px solid #777; border-radius: 4px; background: white; padding: 5px 12px; font: inherit; }
 button:disabled { cursor: wait; }
+.panel { position: fixed; top: 84px; right: 24px; width: min(340px, calc(100vw - 48px)); box-sizing: border-box; padding: 20px; border: 1px solid #d5dbe2; border-radius: 8px; background: white; box-shadow: 0 8px 28px #0002; z-index: 1; }
+.panel h2 { margin: 0 0 12px; font-size: 19px; }
+.panel p { margin: 10px 0; }
+.panel time { display: block; color: #555; }
+.panel-close { float: right; }
+.panel-status { color: #236a3d; font-weight: 600; }
 [hidden] { display: none !important; }
 footer { color: #777; font-size: 13px; }
 @media (max-width: 720px) {
-  .row { grid-template-columns: auto 1fr auto; }
-  .row .what, .row time { grid-column: 1 / -1; }
+  .row-open { grid-template-columns: auto 1fr auto; }
+  .row-open .what, .row-open time { grid-column: 1 / -1; }
+  .panel { top: auto; right: 12px; bottom: 12px; width: calc(100vw - 24px); max-height: 65vh; overflow: auto; }
 }
