@@ -12,6 +12,7 @@ const panelStatus = panel.querySelector('.panel-status');
 const panelAck = panel.querySelector('[data-testid="panel-ack"]');
 const acked = new Set();
 const pending = new Set();
+const rowById = new Map();
 let currentIncidents = [];
 let selectedIncident = null;
 let loaded = false;
@@ -36,57 +37,70 @@ function renderPanel() {
   panelAck.disabled = pending.has(incident.id);
 }
 
+function createRow(incident) {
+  const row = document.createElement('li');
+  row.dataset.testid = 'incident-row';
+  row.dataset.id = incident.id;
+  row.className = 'row';
+
+  const open = document.createElement('button');
+  open.type = 'button';
+  open.className = 'row-open';
+  open.addEventListener('click', () => {
+    selectedIncident = currentIncidents.find((item) => item.id === incident.id) || incident;
+    renderPanel();
+    (panelAck.hidden ? panel.querySelector('.panel-close') : panelAck).focus();
+  });
+
+  const id = document.createElement('span');
+  id.className = 'id';
+  const severity = document.createElement('span');
+  severity.className = 'sev';
+  const description = document.createElement('span');
+  description.className = 'what';
+  const time = document.createElement('time');
+  const action = document.createElement('span');
+  action.className = 'action';
+  open.append(id, severity, description, time, action);
+  row.append(open);
+  return { row, open, id, severity, description, time, action };
+}
+
 function render(incidents) {
   currentIncidents = incidents;
-  const rows = incidents.map((incident) => {
-    const row = document.createElement('li');
-    row.dataset.testid = 'incident-row';
-    row.dataset.id = incident.id;
+  const seen = new Set();
+  incidents.forEach((incident, index) => {
+    seen.add(incident.id);
+    let entry = rowById.get(incident.id);
+    if (!entry) {
+      entry = createRow(incident);
+      rowById.set(incident.id, entry);
+    }
+    const { row, open, id, severity, description, time, action } = entry;
     row.className = 'row';
     row.classList.add(incident.severity === 'sev1' ? 'sev1' : incident.severity === 'sev2' ? 'sev2' : 'sev3');
-
-    const open = document.createElement('button');
-    open.type = 'button';
-    open.className = 'row-open';
     open.setAttribute('aria-label', `Open incident ${incident.id}: ${incident.summary}`);
-    open.addEventListener('click', () => {
-      selectedIncident = incident;
-      renderPanel();
-      panelAck.focus();
-    });
-
-    const id = document.createElement('span');
-    id.className = 'id';
     id.textContent = incident.id;
-
-    const severity = document.createElement('span');
-    severity.className = 'sev';
     severity.textContent = incident.severity;
-
-    const description = document.createElement('span');
-    description.className = 'what';
     description.textContent = `${incident.service} · ${incident.region} · ${incident.summary}`;
-
-    const time = document.createElement('time');
     time.dateTime = incident.openedAt;
     time.textContent = timeFormat.format(new Date(incident.openedAt));
-
-    const action = document.createElement('span');
-    action.className = 'action';
     if (acked.has(incident.id)) {
       action.dataset.testid = 'acked';
       action.textContent = 'Acked';
     } else {
+      delete action.dataset.testid;
       action.textContent = 'Open';
     }
-
-    open.append(id, severity, description, time, action);
-    row.append(open);
-    return row;
+    // Insert only a new or genuinely reordered row; ordinary polls keep nodes in place.
+    if (list.children[index] !== row) list.insertBefore(row, list.children[index] || null);
   });
-
-  list.replaceChildren(...rows);
-  empty.hidden = rows.length > 0;
+  for (const [id, entry] of rowById) {
+    if (seen.has(id)) continue;
+    entry.row.remove();
+    rowById.delete(id);
+  }
+  empty.hidden = incidents.length > 0;
   renderPanel();
 }
 
